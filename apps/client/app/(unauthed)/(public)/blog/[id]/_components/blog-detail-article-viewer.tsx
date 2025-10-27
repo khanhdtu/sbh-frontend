@@ -1,0 +1,133 @@
+import { AutoLinkNode, LinkNode } from "@lexical/link";
+import { ListItemNode, ListNode } from "@lexical/list";
+import { InitialConfigType, LexicalComposer } from "@lexical/react/LexicalComposer";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
+import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
+import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
+import { DecoratorNode, LexicalEditor, ParagraphNode, TextNode } from "lexical";
+import * as React from "react";
+import { JSX } from "react";
+
+// Simple ImageNode for viewing only
+class ImageNode extends DecoratorNode<JSX.Element> {
+  __src: string;
+  __altText: string;
+  __width: "inherit" | number;
+  __height: "inherit" | number;
+  __maxWidth: number;
+
+  static getType(): string {
+    return "image";
+  }
+
+  static clone(node: ImageNode): ImageNode {
+    return new ImageNode(
+      node.__src,
+      node.__altText,
+      node.__maxWidth,
+      node.__width,
+      node.__height,
+      node.__key
+    );
+  }
+
+  static importJSON(serializedNode: any): ImageNode {
+    const { altText, height, width, maxWidth, src } = serializedNode;
+    return new ImageNode(src, altText, maxWidth || 500, width, height);
+  }
+
+  exportJSON(): any {
+    return {
+      altText: this.__altText,
+      height: this.__height === "inherit" ? 0 : this.__height,
+      maxWidth: this.__maxWidth,
+      src: this.__src,
+      type: "image",
+      version: 1,
+      width: this.__width === "inherit" ? 0 : this.__width,
+    };
+  }
+
+  constructor(
+    src: string,
+    altText: string,
+    maxWidth: number,
+    width?: "inherit" | number,
+    height?: "inherit" | number,
+    key?: string
+  ) {
+    super(key);
+    this.__src = src;
+    this.__altText = altText;
+    this.__maxWidth = maxWidth;
+    this.__width = width || "inherit";
+    this.__height = height || "inherit";
+  }
+
+  createDOM(): HTMLElement {
+    return document.createElement("span");
+  }
+
+  updateDOM(): false {
+    return false;
+  }
+
+  decorate(): JSX.Element {
+    return (
+      <img
+        src={this.__src}
+        alt={this.__altText}
+        width={this.__width === "inherit" ? undefined : this.__width}
+        height={this.__height === "inherit" ? undefined : this.__height}
+        style={{
+          maxWidth: this.__maxWidth,
+          width: this.__width === "inherit" ? "100%" : this.__width,
+          height: this.__height === "inherit" ? "auto" : this.__height,
+        }}
+        className="max-w-full h-auto"
+      />
+    );
+  }
+}
+
+export function BlogDetailArticleViewer({ content }: { content: string }) {
+  const initialConfig: InitialConfigType = {
+    namespace: "BlogDetailViewer",
+    editable: false,
+    onError: (e: Error) => {
+      console.error("Lexical error:", e);
+    },
+    editorState: (editor: LexicalEditor) => {
+      const parsed = editor.parseEditorState(content);
+      editor.setEditorState(parsed);
+    },
+    nodes: [
+      AutoLinkNode,
+      HeadingNode,
+      HorizontalRuleNode,
+      ImageNode,
+      LinkNode,
+      ListItemNode,
+      ListNode,
+      ParagraphNode,
+      QuoteNode,
+      TableCellNode,
+      TableNode,
+      TableRowNode,
+      TextNode,
+    ],
+  };
+
+  return (
+    <LexicalComposer initialConfig={initialConfig}>
+      <RichTextPlugin
+        contentEditable={<ContentEditable className="max-w-none" />}
+        placeholder={null}
+        ErrorBoundary={LexicalErrorBoundary}
+      />
+    </LexicalComposer>
+  );
+}

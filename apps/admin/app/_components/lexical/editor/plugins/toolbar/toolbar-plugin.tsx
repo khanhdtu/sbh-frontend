@@ -1,0 +1,48 @@
+"use client";
+
+import { ToolbarContext } from "@admin/app/_components/lexical/editor/context/toolbar-context";
+import { useEditorModal } from "@admin/app/_components/lexical/editor/editor-hooks/use-modal";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { COMMAND_PRIORITY_CRITICAL, SELECTION_CHANGE_COMMAND } from "lexical";
+import { useEffect } from "react";
+import { useState } from "react";
+
+export function ToolbarPlugin({
+  children,
+}: {
+  children: (props: { blockType: string }) => React.ReactNode;
+}) {
+  const [editor] = useLexicalComposerContext();
+
+  const [activeEditor, setActiveEditor] = useState(editor);
+  const [blockType, setBlockType] = useState<string>("paragraph");
+
+  const [modal, showModal] = useEditorModal();
+
+  const $updateToolbar = () => {};
+
+  useEffect(() => {
+    return activeEditor.registerCommand(
+      SELECTION_CHANGE_COMMAND,
+      (_payload, newEditor) => {
+        setActiveEditor(newEditor);
+        return false;
+      },
+      COMMAND_PRIORITY_CRITICAL
+    );
+  }, [editor, activeEditor]);
+
+  return (
+    <ToolbarContext
+      activeEditor={activeEditor}
+      $updateToolbar={$updateToolbar}
+      blockType={blockType}
+      setBlockType={setBlockType}
+      showModal={showModal}
+    >
+      {modal}
+
+      {children({ blockType })}
+    </ToolbarContext>
+  );
+}

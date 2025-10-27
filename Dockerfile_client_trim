@@ -1,0 +1,34 @@
+# Stage 1: Build the app
+FROM node:22.14.0-alpine AS BUILD
+
+RUN npm install -g pnpm
+RUN pnpm -v
+
+WORKDIR /app
+
+#COPY pnpm-lock.yaml package.json ./
+COPY . .
+
+RUN ls -la
+RUN pwd
+
+RUN pnpm i
+
+RUN pnpm build --filter=client
+
+# Stage 2: Serve file
+#FROM node:22.14.0-alpine
+#RUN mkdir /app_client
+WORKDIR /app/apps/client
+#RUN ls -la apps/client
+#RUN cp -r apps/client/.next /app_client
+RUN echo "File list: APP CLIENT"
+RUN ls -la
+#RUN echo "resource print package.json"
+#RUN cat package.json
+#WORKDIR /app_client
+#RUN ls -la /
+
+EXPOSE 3000
+
+CMD ["pnpm", "run", "start"]

@@ -1,0 +1,16 @@
+export type TPriceType =
+  | "flat"
+  | "flat-service"
+  | "hour"
+  | "guest"
+  | "percentage"
+  | "poa"
+  | "byo"
+  | "staff"
+  | "flat-staff"
+  | "percentage-staff"
+  | "hour-staff"
+  | "guest-staff"
+  | "guest-duration"
+  | "guest-duration__staff"
+  | "guest-duration__chef";

@@ -1,0 +1,3 @@
+[language-server.tailwindcss.config.tailwindCSS]
+classFunctions = ["cva", "cx", "tw", "clsx"]
+experimental = { configFile = "./packages/ui/src/styles/globals.css" }

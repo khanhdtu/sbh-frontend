@@ -1,0 +1,423 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@source "../../../apps/**/*.{ts,tsx}";
+@source "../../../components/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+@theme inline {
+  --font-sans: var(--font-poppins);
+  --font-roboto: var(--font-roboto);
+  --font-staatliches: var(--font-staatliches);
+  --font-inter: var(--font-inter);
+  --font-staatliches: var(--font-staatliches);
+
+  --color-background: var(--off-white);
+
+  --color-black: var(--black);
+  --color-dark-grey: var(--dark-grey);
+  --color-neutral-gray: var(--neutral-gray);
+  --color-light-gray: var(--light-gray);
+  --color-light-gray-300: var(--light-gray-300);
+  --color-white-stroke: var(--white-stroke);
+  --color-off-white: var(--off-white);
+  --color-white: var(--white);
+  --color-red: var(--red);
+  --color-hyperlink: var(--hyperlink);
+  --color-button-red: var(--button-red);
+  --color-button-red-hover: var(--button-red-hover);
+  --color-button-white: var(--button-white);
+  --color-button-black: var(--button-black);
+  --color-button-light-grey: var(--button-light-grey);
+  --color-input-background-default: var(--input-background-default);
+  --color-input-background-disabled: var(--input-background-disabled);
+  --color-input-border-default: var(--input-border-default);
+  --color-input-border-active: var(--input-border-active);
+  --color-input-border-disabled: var(--input-border-disabled);
+  --color-input-text-filled: var(--input-text-filled);
+  --color-input-text-red: var(--input-text-red);
+  --color-input-text-placeholder: var(--input-text-placeholder);
+  --color-input-text-disabled: var(--input-text-disabled);
+  --color-input-text-word-counter: var(--input-text-word-counter);
+  --color-input-icon-default: var(--input-icon-default);
+  --color-input-error: var(--input-error);
+  --color-input-cursor: var(--input-cursor);
+  --color-input-label: var(--input-label);
+  --color-input-label-text-helper: var(--input-label-text-helper);
+  --color-table-text-primary: var(--table-text-primary);
+  --color-table-text-red: var(--table-text-red);
+  --color-table-text-secondary: var(--table-text-secondary);
+  --color-table-text-deactivated: var(--table-text-deactivated);
+  --color-table-text-reverse: var(--table-text-reverse);
+  --color-table-head-background-default: var(--table-head-background-default);
+  --color-table-row-background-default: var(--table-row-background-default);
+  --color-table-row-background-secondary: var(--table-row-background-secondary);
+  --color-table-row-background-deactivated: var(--table-row-background-deactivated);
+  --color-table-divider: var(--table-divider);
+  --color-table-row-background-selected: var(--table-row-background-selected);
+  --color-table-cell-active: var(--table-cell-active);
+  --color-status-booking-draft: var(--status-booking-draft);
+  --color-status-booking-requested: var(--status-booking-requested);
+  --color-status-booking-pending-payment: var(--status-booking-pending-payment);
+  --color-status-booking-pending-additional-payment: var(
+    --status-booking-pending-additional-payment
+  );
+  --color-status-booking-deposited: var(--status-booking-deposited);
+  --color-status-booking-paid: var(--status-booking-paid);
+  --color-status-booking-edit-requested: var(--status-booking-edit-requested);
+  --color-status-booking-done: var(--status-booking-done);
+  --color-status-booking-cancellation-requested: var(--status-booking-cancellation-requested);
+  --color-status-booking-cancelled: var(--status-booking-cancelled);
+  --color-status-booking-overdue-cancellation: var(--status-booking-overdue-cancellation);
+  --color-status-booking-postponed: var(--status-booking-postponed);
+  --color-status-admin-user-activated: var(--status-admin-user-activated);
+  --color-status-admin-user-deactivated: var(--status-admin-user-deactivated);
+  --color-status-admin-user-pending-activation: var(--status-admin-user-pending-activation);
+  --color-status-admin-user-invitation-expired: var(--status-admin-user-invitation-expired);
+  --color-nav-background-default: var(--nav-background-default);
+  --color-nav-text-default: var(--nav-text-default);
+  --color-nav-text-hover-active: var(--nav-text-hover-active);
+  --color-nav-text-black: var(--nav-text-black);
+  --color-nav-stroke: var(--nav-stroke);
+  --color-nav-active: var(--nav-active);
+  --color-checkbox-fill-empty: var(--checkbox-fill-empty);
+  --color-checkbox-fill-checked: var(--checkbox-fill-checked);
+  --color-checkbox-border-uncheck: var(--checkbox-border-uncheck);
+  --color-checkbox-border-hover: var(--checkbox-border-hover);
+  --color-checkbox-outline-hover: var(--checkbox-outline-hover);
+  --color-checkbox-check: var(--checkbox-check);
+  --color-rating-background-active: var(--rating-background-active);
+  --color-rating-background-inactive: var(--rating-background-inactive);
+  --color-status-content-published: var(--status-content-published);
+  --color-status-content-draft: var(--status-content-draft);
+  --color-status-content-hidden: var(--status-content-hidden);
+  --color-status-content-pending: var(--status-content-pending);
+  --color-status-content-modified: var(--status-content-modified);
+  --color-icon-circle-border: var(--icon-circle-border);
+  --color-icon-default: var(--icon-default);
+  --color-icon-hover-active: var(--icon-hover-active);
+  --color-icon-white: var(--icon-white);
+  --color-validation-negative: var(--validation-negative);
+  --color-validation-positive: var(--validation-positive);
+  --color-calendar-day: var(--calendar-day);
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+:root {
+  --black: rgb(17, 17, 17);
+  --dark-grey: rgb(51, 51, 51);
+  --neutral-gray: rgb(128, 128, 137);
+  --light-gray: rgb(166, 166, 176);
+  --light-gray-300: rgb(241, 244, 249);
+  --white-stroke: rgb(221, 221, 221);
+  --off-white: rgb(246, 248, 251);
+  --white: rgb(255, 255, 255);
+  --red: rgb(211, 34, 41);
+  --hyperlink: rgb(36, 34, 255);
+  --button-red: rgb(212, 34, 41);
+  --button-red-hover: rgb(180, 47, 64);
+  --button-white: rgb(255, 255, 255);
+  --button-black: rgb(17, 17, 17);
+  --button-light-grey: rgb(235, 235, 240);
+  --input-background-default: rgb(255, 255, 255);
+  --input-background-disabled: rgba(0, 0, 0, 0.05);
+  --input-border-default: rgb(221, 221, 227);
+  --input-border-active: rgb(128, 128, 137);
+  --input-border-disabled: rgba(0, 0, 0, 0.05);
+  --input-text-filled: rgb(17, 17, 17);
+  --input-text-red: rgb(212, 34, 41);
+  --input-text-placeholder: rgb(128, 128, 137);
+  --input-text-disabled: rgba(0, 0, 0, 0.2);
+  --input-text-word-counter: rgb(128, 128, 137);
+  --input-icon-default: rgb(137, 137, 137);
+  --input-error: rgb(212, 34, 41);
+  --input-cursor: rgb(128, 128, 137);
+  --input-label: rgb(128, 128, 137);
+  --input-label-text-helper: rgb(128, 128, 137);
+  --table-text-primary: rgb(17, 17, 17);
+  --table-text-red: rgb(212, 34, 41);
+  --table-text-secondary: rgb(100, 100, 109);
+  --table-text-deactivated: rgb(187, 187, 187);
+  --table-text-reverse: rgb(255, 255, 255);
+  --table-head-background-default: rgb(246, 248, 251);
+  --table-row-background-default: rgb(255, 255, 255);
+  --table-row-background-secondary: rgb(255, 255, 255);
+  --table-row-background-deactivated: rgb(238, 238, 238);
+  --table-divider: rgb(221, 221, 221);
+  --table-row-background-selected: rgba(211, 64, 83, 0.2);
+  --table-cell-active: rgb(212, 34, 41);
+  --status-booking-draft: rgb(97, 97, 97);
+  --status-booking-requested: rgb(36, 171, 146);
+  --status-booking-pending-payment: rgb(217, 59, 59);
+  --status-booking-pending-additional-payment: rgb(226, 68, 92);
+  --status-booking-deposited: rgb(78, 153, 54);
+  --status-booking-paid: rgb(25, 92, 3);
+  --status-booking-edit-requested: rgb(255, 119, 0);
+  --status-booking-done: rgb(36, 97, 171);
+  --status-booking-cancellation-requested: rgb(110, 67, 64);
+  --status-booking-cancelled: rgb(8, 1, 0);
+  --status-booking-overdue-cancellation: rgb(121, 125, 51);
+  --status-booking-postponed: rgb(171, 36, 101);
+  --status-admin-user-activated: rgb(36, 171, 146);
+  --status-admin-user-deactivated: rgb(97, 97, 97);
+  --status-admin-user-pending-activation: rgb(255, 119, 0);
+  --status-admin-user-invitation-expired: rgb(226, 68, 92);
+  --nav-background-default: rgb(255, 255, 255);
+  --nav-text-default: rgb(128, 128, 137);
+  --nav-text-hover-active: rgb(212, 34, 41);
+  --nav-text-black: rgb(17, 17, 17);
+  --nav-stroke: rgb(221, 221, 221);
+  --nav-active: rgb(211, 64, 83);
+  --checkbox-fill-empty: rgb(245, 245, 250);
+  --checkbox-fill-checked: rgb(211, 64, 83);
+  --checkbox-border-uncheck: rgb(217, 217, 221);
+  --checkbox-border-hover: rgb(211, 64, 83);
+  --checkbox-outline-hover: rgba(211, 64, 83, 0.2);
+  --checkbox-check: rgb(255, 255, 255);
+  --rating-background-active: rgb(255, 204, 0);
+  --rating-background-inactive: rgb(221, 221, 227);
+  --status-content-published: rgb(36, 97, 171);
+  --status-content-draft: rgb(97, 97, 97);
+  --status-content-hidden: rgba(97, 97, 97, 0.4);
+  --status-content-pending: rgb(255, 119, 0);
+  --status-content-modified: rgb(36, 171, 146);
+  --icon-circle-border: rgba(100, 100, 109, 0.25);
+  --icon-default: rgb(137, 137, 137);
+  --icon-hover-active: rgb(212, 34, 41);
+  --icon-white: rgb(255, 255, 255);
+  --validation-negative: rgb(211, 34, 41);
+  --validation-positive: rgb(78, 153, 54);
+  --calendar-day: rgba(51, 51, 51, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-background;
+  }
+}
+
+@utility grid-form {
+  @apply lg:gap-x-25 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2;
+}
+
+@utility appearance-textfield {
+  @apply [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+body {
+  pointer-events: auto !important;
+}
+
+/* Embla Carousel */
+.embla {
+  --slide-spacing: 1rem;
+  --slide-height: 100%; /* or any value you want, e.g., 520px */
+}
+.embla__viewport {
+  overflow: hidden;
+}
+.embla__container {
+  display: flex;
+  flex-direction: row;
+  height: auto;
+  margin-left: calc(var(--slide-spacing) * -1);
+}
+.embla__slide {
+  flex: 0 0 100%;
+  max-height: 870px;
+  padding-left: var(--slide-spacing);
+  position: relative;
+}
+.embla__slide__img {
+  display: block;
+  width: 100%;
+  height: fit-content;
+  object-fit: contain;
+}
+.embla__slide__number {
+  width: 4.6rem;
+  height: 4.6rem;
+  z-index: 1;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: rgba(var(--background-site-rgb-value), 0.85);
+  line-height: 4.6rem;
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+  border-top-left-radius: 0.4rem;
+}
+.embla__slide__number > span {
+  color: var(--brand-primary);
+  background-image: linear-gradient(45deg, var(--brand-primary), var(--brand-secondary));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.6rem;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.embla-thumbs {
+  --thumbs-slide-spacing: 0.8rem;
+  margin-top: var(--thumbs-slide-spacing);
+}
+.embla-thumbs__viewport {
+  overflow: hidden;
+}
+.embla-thumbs__container {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 868px;
+  height: 194px;
+}
+
+.embla-thumbs__slide {
+  width: 284px;
+  height: 194px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: #f6f8fb; /* optional, for letterboxing */
+}
+
+.embla-thumbs__slide__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* show full image, not cropped */
+  border-radius: 6px;
+  background: #f6f8fb;
+}
+
+@media (min-width: 576px) {
+  .embla-thumbs__slide {
+    flex: 0 0 18%;
+  }
+}
+.embla-thumbs__slide__button {
+  -webkit-appearance: none;
+  background-color: transparent;
+  touch-action: manipulation;
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0.2;
+  transition: opacity 0.2s;
+}
+.embla-thumbs__slide.is-selected .embla-thumbs__slide__button {
+  opacity: 1;
+}
+.embla-thumbs__slide__number {
+  width: 3rem;
+  height: 3rem;
+  z-index: 1;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: rgba(var(--background-site-rgb-value), 0.85);
+  line-height: 3rem;
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+  border-top-left-radius: 0.4rem;
+}
+.embla-thumbs__slide__number > span {
+  color: var(--brand-primary);
+  background-image: linear-gradient(45deg, var(--brand-primary), var(--brand-secondary));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.4rem;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.gallery-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+  gap: 8px;
+
+  width: 868px;
+  height: 722px;
+
+  /* Optional: prevent shrinking/growing if inside a flex parent */
+  flex: none;
+  order: 0;
+  flex-grow: 0;
+}
+
+/* Amenities */
+.amenities-list {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 804px;
+}
+
+.amenity-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: transparent;
+  border: 1px solid var(--brand-primary, #d42229);
+  border-radius: 8px;
+  padding: 0 0 0 0; /* No extra padding, matches Figma */
+  height: 45px;
+  min-width: 122px;
+  box-sizing: border-box;
+}
+
+.amenity-icon-bg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.amenity-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #111; /* or use your text color variable */
+  padding-right: 16px; /* for spacing to the right edge */
+}

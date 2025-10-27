@@ -1,0 +1,82 @@
+[
+    {
+        "id": 635,
+        "required": true,
+        "price": 100,
+        "time": 4,
+        "additionalHourRate": 5,
+        "type": {
+            "id": 1,
+            "documentId": "qdfu6mb4q8d0ee9nv624z5m1",
+            "name": "Wait Staff",
+            "key": "WAIT_STAFF",
+            "isActive": true,
+            "createdAt": "2025-09-08T09:29:19.679Z",
+            "updatedAt": "2025-09-08T11:51:07.723Z",
+            "publishedAt": "2025-09-08T11:51:07.111Z",
+            "type": "STAFF"
+        },
+        "requiresStaffs": [
+            {
+                "id": 2027,
+                "guestsExceed": 20,
+                "requiresStaff": 1
+            },
+            {
+                "id": 2028,
+                "guestsExceed": 40,
+                "requiresStaff": 2
+            },
+            {
+                "id": 2029,
+                "guestsExceed": 60,
+                "requiresStaff": 3
+            }
+        ]
+    },
+    {
+        "id": 636,
+        "required": true,
+        "price": 120,
+        "time": 4,
+        "additionalHourRate": 5,
+        "type": {
+            "id": 2,
+            "documentId": "rkwzesy5o9t013ysj6ikpk76",
+            "name": "Security",
+            "key": "SECURITY",
+            "isActive": true,
+            "createdAt": "2025-09-08T02:59:11.620Z",
+            "updatedAt": "2025-09-08T11:50:56.337Z",
+            "publishedAt": "2025-09-08T11:50:55.727Z",
+            "type": "STAFF"
+        },
+        "requiresStaffs": [
+            {
+                "id": 2030,
+                "guestsExceed": 10,
+                "requiresStaff": 1
+            },
+            {
+                "id": 2031,
+                "guestsExceed": 20,
+                "requiresStaff": 2
+            },
+            {
+                "id": 2032,
+                "guestsExceed": 30,
+                "requiresStaff": 3
+            },
+            {
+                "id": 2033,
+                "guestsExceed": 40,
+                "requiresStaff": 4
+            },
+            {
+                "id": 2034,
+                "guestsExceed": 50,
+                "requiresStaff": 5
+            }
+        ]
+    }
+]

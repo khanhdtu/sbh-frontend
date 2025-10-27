@@ -1,0 +1,8 @@
+.clip-path-polygon {
+  background: rgb(255, 90, 95);
+}
+@media (min-width: 768px) {
+  .clip-path-polygon {
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  }
+}

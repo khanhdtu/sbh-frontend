@@ -1,0 +1,414 @@
+"use client";
+
+import { FormHeader } from "@admin/app/_components/form-header";
+import { Editor } from "@admin/app/_components/lexical/blocks/editor-00/editor";
+import { withActivatedForm } from "@admin/app/_hoc/withActivatedForm";
+import { PublishContentForm } from "@admin/server/api/schemas/content/content";
+import { OtherPostForm, otherPostFormSchema } from "@admin/server/api/schemas/content/other-post";
+import { CONTENT_ERROR_MESSAGE } from "@admin/server/message/error/content";
+import { api } from "@admin/trpc/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ContentType } from "@workspace/schemas/content/content";
+import { OtherPost } from "@workspace/schemas/content/other-post";
+import { Button } from "@workspace/ui/components/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+  HorizontalFormField,
+} from "@workspace/ui/components/form";
+import { Input } from "@workspace/ui/components/input";
+import { LoadingOverlay } from "@workspace/ui/components/loading-overlay";
+import { FileText, MessageCircleQuestion, PanelsTopLeft, PlusIcon, Text } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ComponentType, HTMLAttributes, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { DiscardContentDialog, PublishContentDialog } from "../dialog";
+import { FaqsForm } from "./faqs";
+import { FaqFormPopover } from "./popup";
+import OtherTypeSelect from "./select";
+
+type Props = HTMLAttributes<HTMLFormElement> & {
+  mode: "create" | "update";
+  otherPost?: OtherPost;
+  isActivated?: boolean;
+};
+
+function OtherPostDetailForm({ mode, otherPost, isActivated, ...props }: Props) {
+  const router = useRouter();
+  const utils = api.useUtils();
+  const [discard, setDiscard] = useState(false);
+  const [publish, setPublish] = useState(false);
+
+  const type: ContentType = "other";
+
+  const readOnly = !isActivated;
+
+  const form = useForm<OtherPostForm>({
+    resolver: zodResolver(otherPostFormSchema),
+    defaultValues: {
+      type: otherPost?.type,
+      faqs: otherPost?.faqs,
+      content: {
+        seo: otherPost?.content.seo,
+        body:
+          otherPost?.content.contentVersions?.[otherPost?.content.contentVersions?.length - 1]
+            ?.body ?? "",
+      },
+    },
+  });
+
+  const { mutateAsync: createContentMutationAsync, isPending: isCreating } =
+    api.otherPost.create.useMutation({
+      onSuccess: () => {
+        toast.success("Content created successfully.");
+        if (!publish) {
+          utils.content.list.invalidate(
+            {
+              filters: {
+                type: type,
+              },
+            },
+            {
+              refetchType: "all",
+            }
+          );
+          utils.otherPost.getTypeUsed.invalidate(undefined, {
+            refetchType: "all",
+          });
+          router.push(`/content?type=${type}`);
+        }
+      },
+      onError: (error) => {
+        if (error.message && error.message in CONTENT_ERROR_MESSAGE) {
+          toast.error(CONTENT_ERROR_MESSAGE[error.message as keyof typeof CONTENT_ERROR_MESSAGE]);
+        } else {
+          toast.error("An error occurred while creating the content.");
+        }
+      },
+    });
+
+  const { mutateAsync: updateContentMutationAsync, isPending: isUpdating } =
+    api.otherPost.update.useMutation({
+      onSuccess: () => {
+        toast.success("Content updated successfully.");
+        utils.otherPost.getById.invalidate({ documentId: otherPost?.documentId as string });
+        if (!publish) {
+          utils.content.list.invalidate(
+            {
+              filters: {
+                type: type,
+              },
+            },
+            {
+              refetchType: "all",
+            }
+          );
+          utils.otherPost.getTypeUsed.invalidate(undefined, {
+            refetchType: "all",
+          });
+          router.push(`/content?type=${type}`);
+        }
+      },
+      onError: (error) => {
+        if (error.message && error.message in CONTENT_ERROR_MESSAGE) {
+          toast.error(CONTENT_ERROR_MESSAGE[error.message as keyof typeof CONTENT_ERROR_MESSAGE]);
+        } else {
+          toast.error("An error occurred while updating the content.");
+        }
+      },
+    });
+
+  const { mutateAsync: publishContentMutationAsync, isPending: isPublishing } =
+    api.content.publish.useMutation({
+      onSuccess: () => {
+        toast.success("Content published successfully.");
+        utils.content.list.invalidate(
+          {
+            filters: {
+              type: type,
+            },
+          },
+          {
+            refetchType: "all",
+          }
+        );
+        utils.otherPost.getById.invalidate({ documentId: otherPost?.documentId as string });
+        utils.otherPost.getTypeUsed.invalidate(undefined, {
+          refetchType: "all",
+        });
+        if (publish) {
+          router.push(`/content?type=${type}`);
+        }
+      },
+      onError: (error) => {
+        if (error.message && error.message in CONTENT_ERROR_MESSAGE) {
+          toast.error(CONTENT_ERROR_MESSAGE[error.message as keyof typeof CONTENT_ERROR_MESSAGE]);
+        } else {
+          toast.error("An error occurred while updating the content.");
+        }
+      },
+      onSettled: () => {
+        setPublish(false);
+      },
+    });
+
+  const createContent = async (values: OtherPostForm): Promise<OtherPost> => {
+    return createContentMutationAsync(values);
+  };
+
+  const updateContent = async (documentId: string, values: OtherPostForm): Promise<OtherPost> => {
+    return updateContentMutationAsync({ ...values, documentId });
+  };
+
+  const saveAndPublish = async (values: PublishContentForm) => {
+    if (mode === "create") {
+      const formValues = form.getValues();
+      const result = await createContent(formValues);
+      publishContentMutationAsync({
+        documentId: result.content.documentId,
+        type: values.type,
+        date: values.date,
+      });
+    } else {
+      if (otherPost?.documentId) {
+        const formValues = form.getValues();
+        const result = await updateContent(otherPost.documentId, formValues);
+        publishContentMutationAsync({
+          documentId: result.content.documentId,
+          type: values.type,
+          date: values.date,
+        });
+      }
+    }
+  };
+
+  const onSubmit = (values: OtherPostForm) => {
+    if (mode === "create") {
+      createContent(values);
+    } else {
+      if (otherPost?.documentId) {
+        updateContent(otherPost.documentId, values);
+      }
+    }
+  };
+
+  const isLoading = isUpdating || isCreating || isPublishing;
+
+  return (
+    <>
+      {isLoading && <LoadingOverlay fullScreen size="lg" />}
+      {otherPost && (
+        <>
+          <DiscardContentDialog
+            name={""}
+            content={otherPost.content}
+            open={discard && !isLoading}
+            onOpenChange={setDiscard}
+            onSuccess={() => router.push(`/content?type=${type}`)}
+          />
+        </>
+      )}
+      <PublishContentDialog
+        mode="callback"
+        open={publish && !isLoading}
+        onOpenChange={setPublish}
+        onSuccess={saveAndPublish}
+      />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
+          <section>
+            <FormHeader title="Overview" icon={<FileText />} />
+            <HorizontalFormField
+              label="Page"
+              className="mt-4"
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <OtherTypeSelect
+                  onChange={field.onChange}
+                  value={field.value}
+                  readOnly={readOnly}
+                />
+              )}
+            />
+          </section>
+          <section className="mt-8">
+            <FormHeader title="Content" icon={<Text />} />
+            <div className="relative mt-4">
+              <FormField
+                name="content.body"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl className="min-h-[2.5rem] w-full">
+                      <Editor
+                        disabled={isLoading || readOnly}
+                        editorSerializedState={field.value ? JSON.parse(field.value) : undefined}
+                        onSerializedChange={(editorSerializedState) => {
+                          field.onChange(JSON.stringify(editorSerializedState));
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage className="absolute -bottom-6 text-xs sm:text-sm" />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </section>
+
+          {form.watch("type") === "help&support" && (
+            <section className="mt-8">
+              <div className="flex items-center justify-between">
+                <FormHeader title="FAQ" icon={<MessageCircleQuestion />} />
+                {!readOnly && (
+                  <FaqFormPopover
+                    value=""
+                    onValueChange={(value) => {
+                      form.setValue("faqs", [
+                        ...(form.getValues("faqs") ?? []),
+                        { name: value, items: [] },
+                      ]);
+                    }}
+                    trigger={
+                      <Button variant="secondary" type="button" size="xs" disabled={isLoading}>
+                        <PlusIcon className="h-6 w-6" />
+                        Add FAQ
+                      </Button>
+                    }
+                  />
+                )}
+              </div>
+
+              <div className="mt-4">
+                <FormField
+                  control={form.control}
+                  name="faqs"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem className="relative w-full">
+                      <FormControl>
+                        <FaqsForm
+                          value={value ?? []}
+                          onValueChange={(faqs) => {
+                            onChange(faqs);
+                          }}
+                          disabled={isLoading}
+                          readOnly={readOnly}
+                        />
+                      </FormControl>
+                      <FormMessage className="absolute text-xs sm:text-sm" />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </section>
+          )}
+
+          <section className="mt-8">
+            <FormHeader title="SEO Metadata" icon={<PanelsTopLeft />} />
+
+            <div className="mt-4 flex flex-col gap-6">
+              <HorizontalFormField
+                label="Customized URL Slug"
+                control={form.control}
+                name="content.seo.url"
+                render={({ field }) => (
+                  <Input
+                    placeholder="Enter URL Slug"
+                    {...field}
+                    value={field.value ?? ""}
+                    disabled={isLoading}
+                    readOnly={readOnly}
+                  />
+                )}
+              />
+              <HorizontalFormField
+                label="Customized Title"
+                control={form.control}
+                name="content.seo.title"
+                render={({ field }) => (
+                  <Input
+                    placeholder="Enter Title"
+                    {...field}
+                    value={field.value ?? ""}
+                    disabled={isLoading}
+                    readOnly={readOnly}
+                  />
+                )}
+              />
+              <HorizontalFormField
+                label="Customized Description"
+                control={form.control}
+                name="content.seo.description"
+                render={({ field }) => (
+                  <Input
+                    placeholder="Enter Description"
+                    {...field}
+                    value={field.value ?? ""}
+                    disabled={isLoading}
+                    readOnly={readOnly}
+                  />
+                )}
+              />
+            </div>
+          </section>
+
+          {!readOnly && (
+            <div className="mt-4 flex justify-between gap-2">
+              <div className="flex gap-4">
+                <Link href={`/content?type=${type}`}>
+                  <Button variant="secondary" type="button" disabled={isLoading}>
+                    Cancel
+                  </Button>
+                </Link>
+                {otherPost?.content.state === "draft" && (
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      setDiscard(true);
+                    }}
+                  >
+                    Discard Draft
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-4">
+                <Button variant="secondary" type="submit" disabled={isLoading}>
+                  {otherPost?.content.state === "draft" || mode === "create"
+                    ? "Save Draft"
+                    : "Save"}
+                </Button>
+
+                <Button
+                  type="button"
+                  disabled={isUpdating || isCreating}
+                  onClick={async () => {
+                    const isValid = await form.trigger();
+                    if (isValid) {
+                      setPublish(true);
+                    }
+                  }}
+                >
+                  Publish
+                </Button>
+              </div>
+            </div>
+          )}
+        </form>
+      </Form>
+    </>
+  );
+}
+
+const WithActivatedOtherPostDetailForm = withActivatedForm(OtherPostDetailForm) as ComponentType<
+  Omit<Props, "isActivated">
+>;
+
+export default WithActivatedOtherPostDetailForm;

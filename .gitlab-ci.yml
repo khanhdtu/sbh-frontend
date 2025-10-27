@@ -1,0 +1,205 @@
+stages:
+  - build_and_push
+  - deploy_dev_test
+  - cleanup
+  - container_app_info
+  - docker_prune_vol
+
+variables:
+  DOCKER_IMAGE_TAG_CLIENT: "${ACR_DEV_TEST_SBH_FE_CLIENT_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+  DOCKER_IMAGE_TAG_ADMIN: "${ACR_DEV_TEST_SBH_FE_ADMIN_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+
+build-client:
+  stage: build_and_push
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  rules:
+    - changes:
+        - apps/client/**/*
+        - package/**/*
+        - .gitlab-ci.yml
+        - Dockerfile_client
+  before_script:
+    - export DOCKER_IMAGE_TAG="${ACR_DEV_TEST_SBH_FE_CLIENT_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+  script:
+    - echo "Creates or clears file client app .env"
+    - '> apps/client/.env'
+    - echo "1 - Passing env client app:"
+    - echo "BACKEND_API_URL=$BACKEND_API_URL" > apps/client/.env
+    - echo "NEXTAUTH_URL=$DEV_NEXTAUTH_CLIENT_URL" >> apps/client/.env
+    - echo "NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY" >> apps/client/.env
+    - echo "RECAPTCHA_SECRET_KEY=$RECAPTCHA_SECRET_KEY" >> apps/client/.env
+    - echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" >> apps/client/.env
+    - echo "2 - Building CLIENT Docker image & branch [$DOCKER_IMAGE_TAG]"
+    - docker build -f Dockerfile_client -t $DOCKER_IMAGE_TAG .
+    - echo "3 - Docker image after build"
+    - docker images --format "{{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.CreatedAt}}\t{{.Size}}" | sort -k3 -r | head -n1
+    - echo "4 - Push image to ACR"
+    - docker push $DOCKER_IMAGE_TAG
+
+deploy-test-client:
+  stage: deploy_dev_test
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  rules:
+    - changes:
+        - apps/client/**/*
+        - package/**/*
+        - .gitlab-ci.yml
+        - Dockerfile_client
+  when: manual
+  needs:
+    - job: build-client
+      optional: true
+  environment:
+    name: dev-test
+  script:
+    - echo "1 - Setting az subscription"
+    - az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+    - echo "2 - Deploying FE-CLIENT to Azure Container App to env DEV_TEST"
+    - az containerapp update --name $DEV_APPCTN_FE_CLIENT --resource-group $AZURE_RESOURCE_GROUP --image $DOCKER_IMAGE_TAG_CLIENT --set imagePullPolicy=Always
+
+build-admin:
+  stage: build_and_push
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  rules:
+    - changes:
+        - apps/admin/**/*
+        - package/**/*
+        - .gitlab-ci.yml
+        - Dockerfile_admin
+  before_script:
+    - export DOCKER_IMAGE_TAG="${ACR_DEV_TEST_SBH_FE_ADMIN_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+  script:
+    - echo "Creates or clears file admin app .env"
+    - '> apps/admin/.env'
+    - echo "1 - Passing env admin app:"
+    - echo "BACKEND_API_URL=$BACKEND_API_URL" > apps/admin/.env
+    - echo "NEXTAUTH_URL=$DEV_NEXTAUTH_ADMIN_URL" >> apps/admin/.env
+    - echo "NEXT_PUBLIC_CLIENT_END_POINT=$NEXT_PUBLIC_CLIENT_END_POINT" >> apps/admin/.env
+    - echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" >> apps/admin/.env
+    - cat apps/admin/.env
+    - echo "2 - Building ADMIN Docker image & branch [$DOCKER_IMAGE_TAG]"
+    - docker build -f Dockerfile_admin -t $DOCKER_IMAGE_TAG .
+    - echo "3 - Docker image after build"
+    - docker images --format "{{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.CreatedAt}}\t{{.Size}}" | sort -k3 -r | head -n1
+    - echo "4 - Push image to ACR"
+    - docker push $DOCKER_IMAGE_TAG
+
+deploy-test-admin:
+  stage: deploy_dev_test
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  rules:
+    - changes:
+        - apps/admin/**/*
+        - package/**/*
+        - .gitlab-ci.yml
+        - Dockerfile_admin
+  when: manual
+  needs:
+    - job: build-admin
+      optional: true
+  environment:
+    name: dev-test
+  script:
+    - echo "1 - Setting az subscription"
+    - az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+    - echo "2 - Deploying FE-ADMIN to Azure Container App to env DEV_TEST"
+    - >
+      az containerapp update
+      --name $DEV_APPCTN_FE_ADMIN
+      --resource-group $AZURE_RESOURCE_GROUP
+      --image $DOCKER_IMAGE_TAG_ADMIN
+      --set imagePullPolicy=Always
+
+build-both:
+  stage: build_and_push
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  rules:
+    - changes:
+        - package.json
+        - .gitlab-ci.yml
+        - Dockerfile_admin
+        - Dockerfile_client
+  before_script:
+    - export DOCKER_IMAGE_TAG_CLIENT="${ACR_DEV_TEST_SBH_FE_CLIENT_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+    - export DOCKER_IMAGE_TAG_ADMIN="${ACR_DEV_TEST_SBH_FE_ADMIN_IMG_NAME}:${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+  script:
+    - echo "BUILD - BOTH"
+    - echo "2 - Passing env admin app"
+    - echo "BACKEND_API_URL=$BACKEND_API_URL" > apps/admin/.env
+    - echo "NEXTAUTH_URL=$DEV_NEXTAUTH_ADMIN_URL" >> apps/admin/.env
+    - echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" >> apps/admin/.env
+    - echo "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" >> apps/client/.env
+    - echo "3 - Building ADMIN Docker image"
+    - docker build -f Dockerfile_admin -t $DOCKER_IMAGE_TAG_ADMIN .
+    - echo "4 - Push FE ADMIN image to ACR"
+    - docker push $DOCKER_IMAGE_TAG_ADMIN
+    - echo "5 - Passing env client app"
+    - echo "BACKEND_API_URL=$BACKEND_API_URL" > apps/client/.env
+    - echo "NEXTAUTH_URL=$DEV_NEXTAUTH_CLIENT_URL" >> apps/client/.env
+    - echo "NEXT_PUBLIC_MEDIA_URL=$DEV_NEXT_PUBLIC_MEDIA_URL" >> apps/client/.env
+    - echo "6 - Building CLIENT Docker image"
+    - docker build -f Dockerfile_client -t $DOCKER_IMAGE_TAG_CLIENT .
+    - echo "7 - Push FE CLIENT image to ACR"
+    - docker push $DOCKER_IMAGE_TAG_CLIENT
+
+deploy-test-both:
+  stage: deploy_dev_test
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  rules:
+    - changes:
+        - package.json
+        - .gitlab-ci.yml
+        - Dockerfile_admin
+        - Dockerfile_client
+  when: manual
+  needs:
+    - job: build-both
+      optional: true
+  environment:
+    name: dev-test
+  script:
+    - echo "1 - Setting az subscription"
+    - az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+    - echo "2 - Deploying FE-CLIENT to Azure Container App to env DEV_TEST"
+    - az containerapp update --name $DEV_APPCTN_FE_CLIENT --resource-group $AZURE_RESOURCE_GROUP --image $DOCKER_IMAGE_TAG_CLIENT --set imagePullPolicy=Always
+    - echo "3 - Deploying FE-ADMIN to Azure Container App to env DEV_TEST"
+    - az containerapp update --name $DEV_APPCTN_FE_ADMIN --resource-group $AZURE_RESOURCE_GROUP --image $DOCKER_IMAGE_TAG_ADMIN --set imagePullPolicy=Always
+
+view-container-app-info:
+  stage: container_app_info
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  script:
+    - echo "FE_CLIENT state & revision"
+    - >
+      az containerapp show --name $DEV_APPCTN_FE_CLIENT
+      --resource-group $AZURE_RESOURCE_GROUP
+      --query "{status: properties.provisioningState, image: properties.template.containers[0].image}"
+      -o tsv || true
+    - echo "FE_ADMIN state & revision"
+    - >
+      az containerapp show --name $DEV_APPCTN_FE_ADMIN
+      --resource-group $AZURE_RESOURCE_GROUP
+      --query "{status: properties.provisioningState, image: properties.template.containers[0].image}"
+      -o tsv || true
+
+remove-image-build-local:
+  stage: cleanup
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  script:
+    - echo "Cleaning FE image client/admin"
+    - echo "client -> $DOCKER_IMAGE_TAG_CLIENT"
+    - echo "admin -> $DOCKER_IMAGE_TAG_ADMIN"
+    - docker rmi $DOCKER_IMAGE_TAG_CLIENT || true
+    - docker rmi $DOCKER_IMAGE_TAG_ADMIN || true
+
+docker_prune_vol:
+  stage: docker_prune_vol
+  tags: [$TAGS_AZ_VM_GRUNNER]
+  when: manual
+  script:
+    - docker system prune -af --volumes
